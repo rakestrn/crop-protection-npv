@@ -101,14 +101,14 @@ comparison in the article:
    and 13.5%, plus IRR, at `$45m` (near the 2010 cohort's $48.6m 2022 revenue
    and the $42m 67-launch post-2005 median), `$75m`, `$200m` (near the $211.5m
    2005–2013 survivor median), and `$500m`.
-2. **Commercial sales-trajectory shapes (`trajectory_shapes`):** breakeven peak
+2. **Commercial sales-trajectory shapes (`trajectory_sensitivity`):** breakeven peak
    sales at 8.5%, 9.0%, 13.5% and 15% IRR across six trajectory parameterisations
-   (base 5y ramp / 4y plateau / 15% fade / 15y life; extended 6y plateau over
-   18y life; defended 8y plateau + 8% fade over 18y life; slow 8y ramp + 4y
-   plateau over 18y life; 20-year defended franchise with 10y ramp + 6y plateau
-   + 8% fade; and a diamide-like 10y ramp with no plateau and 15% fade over 15y
-   life), spanning **$230m–$377m** across 8.5%–9.0% WACC and **$533m–$750m** at
-   the 15% IRR hurdle.
+   (base 5y ramp / 4y plateau / 15% fade / 15y life; slow 8y ramp / 4y plateau /
+   15% fade / 15y life; diamide-like 10y ramp / no plateau / 15% fade / 15y life;
+   fast niche SDHI 3y ramp / 8y plateau / 10% fade / 15y life; 20-year defended
+   franchise 7y ramp / 8y plateau / 5% fade; and steep post-patent cliff 5y ramp
+   / 4y plateau / 25% fade / 15y life), spanning **$230m–$377m** across
+   8.5%–9.0% WACC and **$483m–$750m** at the 15% IRR hurdle.
 3. **1995 vs. 2020–23 real-terms comparison (`real_terms_1995_comparison`):**
    using official US BLS CPI-U annual averages (`152.4` in 1995 and `304.702` in
    2023; multiplier `1.999357`), the 1995 survey cost of `$152.0m` equals
