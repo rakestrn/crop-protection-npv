@@ -109,6 +109,17 @@ comparison in the article:
    + 8% fade; and a diamide-like 10y ramp with no plateau and 15% fade over 15y
    life), spanning **$230m–$377m** across 8.5%–9.0% WACC and **$533m–$750m** at
    the 15% IRR hurdle.
+3. **1995 vs. 2020–23 real-terms comparison (`real_terms_1995_comparison`):**
+   using official US BLS CPI-U annual averages (`152.4` in 1995 and `304.702` in
+   2023; multiplier `1.999357`), the 1995 survey cost of `$152.0m` equals
+   **`$303.9m` in 2023 dollars** — within `1.0%` of the 2020–23 survey's
+   `$307.0m`. Evaluated on the 1995 cost and `8.3-year` calendar (with
+   post-launch lines scaled proportionally), the 1995 breakeven peak sales in
+   2023 dollars are **$260m** at 8.5% WACC (vs. **$294m** today, `+13.1%`),
+   **$273m** at 9.0% WACC (vs. **$311m** today, `+13.9%`), **$418m** at 13.5%
+   (vs. **$509m** today, `+21.6%`), and **$479m** at 15% IRR (vs. **$596m**
+   today, `+24.4%`) — with nearly the entire real increase explained by the
+   calendar lengthening from 8.3 to 11 years rather than cost inflation.
 
 ## The alternative construction
 

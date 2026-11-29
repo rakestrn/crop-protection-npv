@@ -196,5 +196,44 @@
     }
   },
   "irr_hurdle_without_separate_scaleup": 576.4027297762,
-  "irr_hurdle_at_15pct": 595.7690903759
+  "irr_hurdle_at_15pct": 595.7690903759,
+  "real_terms_1995_comparison": {
+    "cpi_u_1995": 152.4,
+    "cpi_u_2023": 304.702,
+    "cpi_multiplier_1995_to_2023": 1.9993569554,
+    "dev_cost_1995_nominal_m": 152.0,
+    "dev_cost_1995_in_2023_usd_m": 303.9022572178,
+    "dev_cost_2020_23_usd_m": 307.0,
+    "real_dev_cost_change_pct": 1.019322071,
+    "hurdles": {
+      "8.5% WACC": {
+        "1995_nominal_m": 129.8700972804,
+        "1995_in_2023_usd_8_3yr_m": 259.6566822934,
+        "2023_cost_at_1995_8_3yr_calendar_m": 262.3034201649,
+        "2023_published_11yr_m": 293.6344244573,
+        "real_change_pct": 13.0856413414
+      },
+      "9.0% WACC": {
+        "1995_nominal_m": 136.4564627967,
+        "1995_in_2023_usd_8_3yr_m": 272.8251779993,
+        "2023_cost_at_1995_8_3yr_calendar_m": 275.6061452539,
+        "2023_published_11yr_m": 310.741454662,
+        "real_change_pct": 13.8976457161
+      },
+      "13.5% discount": {
+        "1995_nominal_m": 209.1243654334,
+        "1995_in_2023_usd_8_3yr_m": 418.1142545687,
+        "2023_cost_at_1995_8_3yr_calendar_m": 422.3761854476,
+        "2023_published_11yr_m": 508.5082854161,
+        "real_change_pct": 21.6194568493
+      },
+      "15.0% IRR hurdle": {
+        "1995_nominal_m": 239.5135034464,
+        "1995_in_2023_usd_8_3yr_m": 478.8729890232,
+        "2023_cost_at_1995_8_3yr_calendar_m": 483.7542470924,
+        "2023_published_11yr_m": 595.7690903759,
+        "real_change_pct": 24.4106692238
+      }
+    }
+  }
 }

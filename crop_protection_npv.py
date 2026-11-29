@@ -76,6 +76,10 @@ PHASES = [
 ]
 REGISTRATION_PHASE_INDEX = 4
 LEAD_1995 = 8.3         # 1995 survey benchmark lead time (years)
+DEV_COST_1995 = 152.0   # 1995 survey benchmark nominal development cost ($m)
+# US BLS CPI-U annual averages (1982-84 = 100): 1995 = 152.4, 2023 = 304.702.
+CPI_U_1995 = 152.4
+CPI_U_2023 = 304.702
 
 TAX = 0.21
 HURDLE_IRR = 0.15
@@ -148,6 +152,8 @@ def cashflow_pairs(peak_sales: float, dev_cost: float, ebit_margin: float,
                    time_scale: float = 1.0,
                    launch_offset: float | None = None,
                    scaleup: float = SCALEUP,
+                   launch_marketing: float = LAUNCH_MARKETING,
+                   steward: float = STEWARD,
                    nol_carryforward: bool = True,
                    plateau_years: int = 4,
                    ramp_years: int = 5,
@@ -176,8 +182,8 @@ def cashflow_pairs(peak_sales: float, dev_cost: float, ebit_margin: float,
         revenue = peak_sales * penetration(c, plateau_years, ramp_years,
                                            erosion_rate)
         depreciation = scaleup / SCALEUP_LIFE if c < SCALEUP_LIFE else 0.0
-        marketing = LAUNCH_MARKETING if c == 0 else 0.0
-        stewardship = STEWARD / STEWARD_YEARS if c < STEWARD_YEARS else 0.0
+        marketing = launch_marketing if c == 0 else 0.0
+        stewardship = steward / STEWARD_YEARS if c < STEWARD_YEARS else 0.0
 
         ebit = (revenue * ebit_margin - amortisation - depreciation
                 - marketing - stewardship)
@@ -537,6 +543,82 @@ def main() -> None:
     print("   (the IRR-based hurdle is discount-rate independent by construction)")
     print("   8.5% is an author-selected low case, not a sourced market rate.")
     out["irr_hurdle_at_15pct"] = be_irr
+
+    # 1995 vs 2020-23 real-terms benchmark comparison (US BLS CPI-U 152.4 -> 304.702).
+    cpi_factor = CPI_U_2023 / CPI_U_1995
+    real_dev_1995 = DEV_COST_1995 * cpi_factor
+    cost_scale_1995 = DEV_COST_1995 / b["dev_cost"]
+    time_scale_1995 = LEAD_1995 / float(DEV_YEARS)
+    kw_1995_nom = dict(
+        time_scale=time_scale_1995,
+        scaleup=SCALEUP * cost_scale_1995,
+        launch_marketing=LAUNCH_MARKETING * cost_scale_1995,
+        steward=STEWARD * cost_scale_1995,
+    )
+    kw_1995_real_83y = dict(
+        time_scale=time_scale_1995,
+        scaleup=SCALEUP * (real_dev_1995 / b["dev_cost"]),
+        launch_marketing=LAUNCH_MARKETING * (real_dev_1995 / b["dev_cost"]),
+        steward=STEWARD * (real_dev_1995 / b["dev_cost"]),
+    )
+    print()
+    print("1995 vs 2020-23 real-terms hurdle comparison (BLS CPI-U 152.4 -> 304.702)")
+    print(f"   1995 survey R&D cost: ${DEV_COST_1995:.1f}m nominal = "
+          f"${real_dev_1995:.1f}m in 2023 dollars (vs ${b['dev_cost']:.1f}m in 2020-23)")
+    real_comp: dict = {
+        "cpi_u_1995": CPI_U_1995,
+        "cpi_u_2023": CPI_U_2023,
+        "cpi_multiplier_1995_to_2023": cpi_factor,
+        "dev_cost_1995_nominal_m": DEV_COST_1995,
+        "dev_cost_1995_in_2023_usd_m": real_dev_1995,
+        "dev_cost_2020_23_usd_m": b["dev_cost"],
+        "real_dev_cost_change_pct": (b["dev_cost"] / real_dev_1995 - 1.0) * 100.0,
+        "hurdles": {},
+    }
+    for label_r, r_val, is_irr in (
+        ("8.5% WACC", 0.085, False),
+        ("9.0% WACC", 0.09, False),
+        ("13.5% discount", 0.135, False),
+        ("15.0% IRR hurdle", HURDLE_IRR, True),
+    ):
+        if is_irr:
+            h_1995_nom = breakeven_irr(r_val, DEV_COST_1995, b["ebit_margin"],
+                                       b["tax"], b["life"], b["discount"],
+                                       **kw_1995_nom)
+            h_1995_real = breakeven_irr(r_val, real_dev_1995, b["ebit_margin"],
+                                        b["tax"], b["life"], b["discount"],
+                                        **kw_1995_real_83y)
+            h_2023_at_1995_cal = breakeven_irr(r_val, b["dev_cost"],
+                                               b["ebit_margin"], b["tax"],
+                                               b["life"], b["discount"],
+                                               time_scale=time_scale_1995)
+            h_2023 = breakeven_irr(r_val, b["dev_cost"], b["ebit_margin"],
+                                   b["tax"], b["life"], b["discount"])
+        else:
+            h_1995_nom = breakeven_npv(DEV_COST_1995, b["ebit_margin"],
+                                       b["tax"], b["life"], r_val,
+                                       **kw_1995_nom)
+            h_1995_real = breakeven_npv(real_dev_1995, b["ebit_margin"],
+                                        b["tax"], b["life"], r_val,
+                                        **kw_1995_real_83y)
+            h_2023_at_1995_cal = breakeven_npv(b["dev_cost"], b["ebit_margin"],
+                                               b["tax"], b["life"], r_val,
+                                               time_scale=time_scale_1995)
+            h_2023 = breakeven_npv(b["dev_cost"], b["ebit_margin"],
+                                   b["tax"], b["life"], r_val)
+        pct_chg = (h_2023 / h_1995_real - 1.0) * 100.0
+        print(f"   {label_r:16}: 1995 nom ${h_1995_nom:5.0f}m -> "
+              f"1995 in 2023$ (8.3y) ${h_1995_real:5.0f}m | "
+              f"2023$ at 8.3y ${h_2023_at_1995_cal:5.0f}m | "
+              f"2023$ at 11y ${h_2023:5.0f}m ({pct_chg:+.1f}% real)")
+        real_comp["hurdles"][label_r] = {
+            "1995_nominal_m": h_1995_nom,
+            "1995_in_2023_usd_8_3yr_m": h_1995_real,
+            "2023_cost_at_1995_8_3yr_calendar_m": h_2023_at_1995_cal,
+            "2023_published_11yr_m": h_2023,
+            "real_change_pct": pct_chg,
+        }
+    out["real_terms_1995_comparison"] = real_comp
 
     # Self-checks.
     sched = pre_launch_pairs(scaled_phase_costs(307.0))
