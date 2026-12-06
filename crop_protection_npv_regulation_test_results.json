@@ -4,36 +4,42 @@
       "npv_zero_at_0.085": 293.6344244573,
       "npv_zero_at_0.135": 508.5082854161,
       "npv_zero_at_0.150": 595.7690903759,
+      "npv_zero_at_0.090": 310.741454662,
       "irr_15pct_hurdle": 595.7690903759
     },
     "free registration": {
       "npv_zero_at_0.085": 274.2264751099,
       "npv_zero_at_0.135": 481.227698988,
       "npv_zero_at_0.150": 565.8024979582,
+      "npv_zero_at_0.090": 290.6150398241,
       "irr_15pct_hurdle": 565.8024979582
     },
     "1995-speed calendar": {
       "npv_zero_at_0.085": 262.3034201649,
       "npv_zero_at_0.135": 422.3761854476,
       "npv_zero_at_0.150": 483.7542470924,
+      "npv_zero_at_0.090": 275.6061452539,
       "irr_15pct_hurdle": 483.7542470924
     },
     "approval wait removed (R&D fixed)": {
       "npv_zero_at_0.085": 263.6037307178,
       "npv_zero_at_0.135": 428.7658116961,
       "npv_zero_at_0.150": 493.0079010085,
+      "npv_zero_at_0.090": 277.1874106824,
       "irr_15pct_hurdle": 493.0079010085
     },
     "both": {
       "npv_zero_at_0.085": 243.4287140524,
       "npv_zero_at_0.135": 396.1767802643,
       "npv_zero_at_0.150": 455.0983052907,
+      "npv_zero_at_0.090": 256.0636956422,
       "irr_15pct_hurdle": 455.0983052907
     },
     "both, plus approval wait removed": {
       "npv_zero_at_0.085": 223.4088425702,
       "npv_zero_at_0.135": 346.5572535671,
       "npv_zero_at_0.150": 392.4207288515,
+      "npv_zero_at_0.090": 233.8838032184,
       "irr_15pct_hurdle": 392.4207288515
     }
   },
@@ -55,5 +61,32 @@
     0.085,
     0.135,
     0.15
-  ]
+  ],
+  "revenue_side_erosion": {
+    "baseline (4y plateau, 15y life)": {
+      "npv_zero_at_0.085": 293.6344244573,
+      "npv_zero_at_0.090": 310.741454662,
+      "irr_15pct_hurdle": 595.7690903759
+    },
+    "yr-10 renewal non-approval (-25% rev)": {
+      "npv_zero_at_0.085": 304.4463009496,
+      "npv_zero_at_0.090": 321.8914376366,
+      "irr_15pct_hurdle": 611.3694149457
+    },
+    "yr-8 regional cut-off (-30% rev)": {
+      "npv_zero_at_0.085": 323.174836256,
+      "npv_zero_at_0.090": 341.3827648582,
+      "irr_15pct_hurdle": 641.8944620814
+    },
+    "compressed exclusivity (2y plateau, 12y life)": {
+      "npv_zero_at_0.085": 346.3811515774,
+      "npv_zero_at_0.090": 365.2817284363,
+      "irr_15pct_hurdle": 675.3073735892
+    },
+    "compressed exclusivity + yr-8 30% cut-off": {
+      "npv_zero_at_0.085": 367.2374264773,
+      "npv_zero_at_0.090": 386.840563279,
+      "irr_15pct_hurdle": 706.7411054185
+    }
+  }
 }

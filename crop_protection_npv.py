@@ -80,6 +80,13 @@ DEV_COST_1995 = 152.0   # 1995 survey benchmark nominal development cost ($m)
 # US BLS CPI-U annual averages (1982-84 = 100): 1995 = 152.4, 2023 = 304.702.
 CPI_U_1995 = 152.4
 CPI_U_2023 = 304.702
+# US BEA GDP Implicit Price Deflator (FRED GDPDEF, 2017 = 100):
+GDP_DEF_1995 = 66.937
+GDP_DEF_2023 = 122.443
+# US BEA Private Fixed Investment in R&D Chain-Type Price Index
+# (NIPA Table 5.6.4, FRED Y006RG3A086NBEA, 2017 = 100):
+RD_INDEX_1995 = 67.471
+RD_INDEX_2023 = 117.075
 
 TAX = 0.21
 HURDLE_IRR = 0.15
@@ -158,7 +165,9 @@ def cashflow_pairs(peak_sales: float, dev_cost: float, ebit_margin: float,
                    plateau_years: int = 4,
                    ramp_years: int = 5,
                    erosion_rate: float = 0.15,
-                   phases: list[tuple[float, float, float]] | None = None
+                   phases: list[tuple[float, float, float]] | None = None,
+                   midlife_cutoff_year: int | None = None,
+                   midlife_revenue_haircut: float = 0.0
                    ) -> list[tuple[float, float]]:
     """Year-by-year unlevered free cash flow as (time_in_years, amount_$m)
     pairs. `ebit_margin` is operating contribution before R&D amortisation."""
@@ -179,8 +188,11 @@ def cashflow_pairs(peak_sales: float, dev_cost: float, ebit_margin: float,
     prev_wc = 0.0
     nol = 0.0
     for c in range(life):
+        rev_mult = (1.0 - midlife_revenue_haircut
+                    if (midlife_cutoff_year is not None and c >= midlife_cutoff_year)
+                    else 1.0)
         revenue = peak_sales * penetration(c, plateau_years, ramp_years,
-                                           erosion_rate)
+                                           erosion_rate) * rev_mult
         depreciation = scaleup / SCALEUP_LIFE if c < SCALEUP_LIFE else 0.0
         marketing = launch_marketing if c == 0 else 0.0
         stewardship = steward / STEWARD_YEARS if c < STEWARD_YEARS else 0.0
@@ -618,7 +630,96 @@ def main() -> None:
             "2023_published_11yr_m": h_2023,
             "real_change_pct": pct_chg,
         }
+
+    # Sensitivity of the 1995 -> 2020-23 real-terms comparison across official US deflators.
+    alt_deflators: dict = {}
+    for def_name, idx_95, idx_23 in (
+        ("CPI_U", CPI_U_1995, CPI_U_2023),
+        ("GDP_implicit_price_deflator", GDP_DEF_1995, GDP_DEF_2023),
+        ("BEA_RD_chain_price_index", RD_INDEX_1995, RD_INDEX_2023),
+    ):
+        mult = idx_23 / idx_95
+        r_dev = DEV_COST_1995 * mult
+        kw_def = dict(
+            time_scale=time_scale_1995,
+            scaleup=SCALEUP * (r_dev / b["dev_cost"]),
+            launch_marketing=LAUNCH_MARKETING * (r_dev / b["dev_cost"]),
+            steward=STEWARD * (r_dev / b["dev_cost"]),
+        )
+        h85_def = breakeven_npv(r_dev, b["ebit_margin"], b["tax"], b["life"], 0.085, **kw_def)
+        h90_def = breakeven_npv(r_dev, b["ebit_margin"], b["tax"], b["life"], 0.090, **kw_def)
+        h15_def = breakeven_irr(HURDLE_IRR, r_dev, b["ebit_margin"], b["tax"], b["life"], b["discount"], **kw_def)
+        h85_now = real_comp["hurdles"]["8.5% WACC"]["2023_published_11yr_m"]
+        h90_now = real_comp["hurdles"]["9.0% WACC"]["2023_published_11yr_m"]
+        h15_now = real_comp["hurdles"]["15.0% IRR hurdle"]["2023_published_11yr_m"]
+        alt_deflators[def_name] = {
+            "index_1995": idx_95,
+            "index_2023": idx_23,
+            "multiplier": mult,
+            "dev_cost_1995_in_2023_usd_m": r_dev,
+            "real_dev_cost_change_pct": (b["dev_cost"] / r_dev - 1.0) * 100.0,
+            "hurdle_8_5pct_wacc_1995_real_m": h85_def,
+            "hurdle_8_5pct_wacc_real_change_pct": (h85_now / h85_def - 1.0) * 100.0,
+            "hurdle_9_0pct_wacc_1995_real_m": h90_def,
+            "hurdle_9_0pct_wacc_real_change_pct": (h90_now / h90_def - 1.0) * 100.0,
+            "hurdle_15pct_irr_1995_real_m": h15_def,
+            "hurdle_15pct_irr_real_change_pct": (h15_now / h15_def - 1.0) * 100.0,
+        }
+    real_comp["deflator_sensitivity"] = alt_deflators
     out["real_terms_1995_comparison"] = real_comp
+
+    # Field-stage in-licensing breakeven frontier (skipping Phase 0-1 Research, t=0..5,
+    # launching 6.0 years after licensing with upfront fee + running sales royalty).
+    full_scaled = scaled_phase_costs(b["dev_cost"])
+    research_skipped = full_scaled[0] + full_scaled[1]
+    lic_base_phases = [
+        (0.0, 2.0, full_scaled[2]),
+        (2.0, 2.5, full_scaled[3]),
+        (4.5, 1.5, full_scaled[4]),
+    ]
+    lic_dev_reg_cost = sum(c for _, _, c in lic_base_phases)
+
+    def solve_inlicensed(upfront_m: float, royalty: float, rate: float, is_irr: bool) -> float:
+        ph = ([(0.0, 1.0, upfront_m)] + lic_base_phases) if upfront_m > 0 else lic_base_phases
+        c_vec = ([upfront_m] + [c for _, _, c in lic_base_phases]) if upfront_m > 0 else [c for _, _, c in lic_base_phases]
+        tot_cap = lic_dev_reg_cost + upfront_m
+        eff_mg = b["ebit_margin"] - royalty
+        if is_irr:
+            return breakeven_irr(rate, tot_cap, eff_mg, b["tax"], b["life"], b["discount"],
+                                 phase_costs=c_vec, phases=ph, launch_offset=6.0)
+        return breakeven_npv(tot_cap, eff_mg, b["tax"], b["life"], rate,
+                             phase_costs=c_vec, phases=ph, launch_offset=6.0)
+
+    roy_grid = [0.00, 0.02, 0.04, 0.05, 0.06, 0.08, 0.10]
+    inlic: dict = {
+        "research_cost_skipped_m": research_skipped,
+        "remaining_dev_and_reg_cost_m": lic_dev_reg_cost,
+        "time_to_launch_years": 6.0,
+        "royalty_grid": roy_grid,
+        "inhouse_15pct_irr_by_royalty": {
+            f"{r:.2f}": breakeven_irr(HURDLE_IRR, b["dev_cost"], b["ebit_margin"] - r, b["tax"], b["life"], b["discount"])
+            for r in roy_grid
+        },
+        "inlicensed_15pct_irr_by_upfront_and_royalty": {
+            f"upfront_{int(up)}m": {
+                f"{r:.2f}": solve_inlicensed(up, r, HURDLE_IRR, True) for r in roy_grid
+            }
+            for up in (0.0, 25.0, 50.0)
+        },
+        "inlicensed_9_0pct_wacc_by_upfront_and_royalty": {
+            f"upfront_{int(up)}m": {
+                f"{r:.2f}": solve_inlicensed(up, r, 0.090, False) for r in roy_grid
+            }
+            for up in (0.0, 25.0, 50.0)
+        },
+    }
+    out["inlicensing_frontier"] = inlic
+    print()
+    print("In-licensing frontier (skipping Phase 0-1 Research $133.4m, 6.0 yrs to launch):")
+    print(f"   Full in-house (0% royalty, 15% IRR): ${inlic['inhouse_15pct_irr_by_royalty']['0.00']:,.0f}m")
+    print(f"   In-licensed ($25m upfront + 6% royalty, 15% IRR): "
+          f"${inlic['inlicensed_15pct_irr_by_upfront_and_royalty']['upfront_25m']['0.06']:,.0f}m "
+          f"(9.0% WACC: ${inlic['inlicensed_9_0pct_wacc_by_upfront_and_royalty']['upfront_25m']['0.06']:,.0f}m)")
 
     # Self-checks.
     sched = pre_launch_pairs(scaled_phase_costs(307.0))
@@ -668,6 +769,19 @@ def main() -> None:
         npv_at_irr = npv_of(pairs, r)
         print(f"   {n}: NPV at own IRR = {npv_at_irr:+.4f} (must be ~0)")
         assert abs(npv_at_irr) < 0.05, f"{n} IRR not consistent with NPV"
+
+    # At zero tax, $0m upfront and 0% royalty, undiscounted lifetime FCF of the
+    # field-stage licensed build exceeds the full $307m build by exactly the
+    # skipped Research phases ($133.43m).
+    cf_full_0tax = sum(cf for _, cf in cashflow_pairs(200.0, 307.0, 0.40, 0.0, 15))
+    cf_lic_0tax = sum(cf for _, cf in cashflow_pairs(
+        200.0, lic_dev_reg_cost, 0.40, 0.0, 15,
+        phase_costs=[c for _, _, c in lic_base_phases],
+        phases=lic_base_phases, launch_offset=6.0))
+    assert abs((cf_lic_0tax - cf_full_0tax) - research_skipped) < 1e-6, \
+        "licensed zero-tax cash advantage must equal skipped research phases"
+    print(f"   zero tax, $0 upfront, 0% royalty: licensed vs in-house cash diff = "
+          f"${cf_lic_0tax - cf_full_0tax:,.2f}m (expect ${research_skipped:,.2f}m)")
 
     here = os.path.dirname(os.path.abspath(__file__))
     path = os.path.join(here, "crop_protection_npv_model_results.json")

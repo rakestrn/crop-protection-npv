@@ -202,6 +202,10 @@ for name, kw in STRUCTURES.items():
                        phases=kw.get("phases"))
         row.append(h)
         results.setdefault(name, {})[f"npv_zero_at_{d:.3f}"] = h
+    results[name]["npv_zero_at_0.090"] = npv_hurdle(
+        kw["dev_cost"], 0.090, phase_costs=kw["phase_costs"],
+        time_scale=kw["time_scale"], launch_offset=kw["launch_offset"],
+        phases=kw.get("phases"))
     print(f"{name:<28}" + "".join(f"${h:>9,.0f}m" for h in row) +
           f"{row[1]/COHORT_MEAN:>11.1f}x")   # vs 2022 cohort revenue
 
@@ -281,6 +285,74 @@ print("  NOTE: this share is an arithmetic distance between a scenario")
 print("  threshold and a selected comparator. It is NOT the proportion of")
 print("  weak industry returns caused by regulation.")
 
+# Revenue-side regulatory erosion scenarios ($307m R&D base held constant):
+#   - renewal / hazard cut-off losing 25% of global revenue from commercial yr 10
+#   - mid-life regional withdrawal / vacatur losing 30% of revenue from commercial yr 8
+#   - compressed effective exclusivity (2-yr plateau, 12-yr commercial life)
+#   - combined compressed exclusivity + yr-8 30% regional cut-off
+REV_SIDE_SPECS = {
+    "baseline (4y plateau, 15y life)": dict(
+        life=LIFE, plateau_years=4, midlife_cutoff_year=None, midlife_revenue_haircut=0.0),
+    "yr-10 renewal non-approval (-25% rev)": dict(
+        life=LIFE, plateau_years=4, midlife_cutoff_year=10, midlife_revenue_haircut=0.25),
+    "yr-8 regional cut-off (-30% rev)": dict(
+        life=LIFE, plateau_years=4, midlife_cutoff_year=8, midlife_revenue_haircut=0.30),
+    "compressed exclusivity (2y plateau, 12y life)": dict(
+        life=12, plateau_years=2, midlife_cutoff_year=None, midlife_revenue_haircut=0.0),
+    "compressed exclusivity + yr-8 30% cut-off": dict(
+        life=12, plateau_years=2, midlife_cutoff_year=8, midlife_revenue_haircut=0.30),
+}
+
+
+def _solve_rev_npv(disc: float, spec: dict) -> float:
+    lo, hi = 1.0, 20000.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        pairs = m.cashflow_pairs(
+            mid, COST, MARGIN, TAX, spec["life"],
+            plateau_years=spec["plateau_years"],
+            midlife_cutoff_year=spec["midlife_cutoff_year"],
+            midlife_revenue_haircut=spec["midlife_revenue_haircut"])
+        if m.npv_of(pairs, disc) > 0:
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
+def _solve_rev_irr(target: float, spec: dict) -> float:
+    lo, hi = 1.0, 20000.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        pairs = m.cashflow_pairs(
+            mid, COST, MARGIN, TAX, spec["life"],
+            plateau_years=spec["plateau_years"],
+            midlife_cutoff_year=spec["midlife_cutoff_year"],
+            midlife_revenue_haircut=spec["midlife_revenue_haircut"])
+        r = m.irr_of(pairs)
+        if r is None or r < target:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+revenue_side = {}
+print()
+print("=" * 86)
+print("REVENUE-SIDE REGULATORY EROSION ($307m R&D base held constant)")
+print("=" * 86)
+for rname, rspec in REV_SIDE_SPECS.items():
+    h85 = _solve_rev_npv(0.085, rspec)
+    h90 = _solve_rev_npv(0.090, rspec)
+    h15 = _solve_rev_irr(0.150, rspec)
+    revenue_side[rname] = {
+        "npv_zero_at_0.085": h85,
+        "npv_zero_at_0.090": h90,
+        "irr_15pct_hurdle": h15,
+    }
+    print(f"  {rname:46s} 8.5%: ${h85:6,.0f}m | 9.0%: ${h90:6,.0f}m | 15% IRR: ${h15:6,.0f}m")
+
 
 def _rounded(obj, ndigits=10):
     """Round floats at serialisation so JSON outputs are byte-reproducible."""
@@ -301,7 +373,8 @@ out = {"structures": results, "cohort_mean": COHORT_MEAN,
                                              max(all_closed_peak)],
        "baseline_total_cash_outflow": base_out,
        "registration_cost_removed": REG_REMOVED,
-       "rates": RATES}
+       "rates": RATES,
+       "revenue_side_erosion": revenue_side}
 path = os.path.join(_HERE, "crop_protection_npv_regulation_test_results.json")
 with open(path, "w") as fh:
     json.dump(_rounded(out), fh, indent=2)

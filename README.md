@@ -92,6 +92,17 @@ it, and it is not about regulation at all. The model lets it happen rather than
 assuming compression is free, which is why the compressed-calendar case is not
 automatically the more favourable one.
 
+`regulation_test.py` also evaluates a **revenue-side regulatory erosion** block
+(`revenue_side_erosion`, holding the $307m pre-launch cost base fixed): a
+year-10 renewal non-approval removing 25% of global revenue raises the 9.0% WACC
+hurdle from $311m to **$322m** (and the 15% IRR hurdle from $596m to **$611m**);
+an earlier year-8 regional withdrawal or vacatur removing 30% of revenue raises
+them to **$341m** and **$642m**; compressing effective commercial exclusivity to
+a 2-year plateau and 12-year life raises them to **$365m** and **$675m**; and
+combining compressed exclusivity with a year-8 30% regional cut-off pushes them
+to **$387m** (+$76m at 9.0% WACC) and **$707m** (+$111m at 15% IRR) — nearly
+four times the impact of the $35m upfront registration dossier.
+
 ## Sales-trajectory shapes and empirical peak-sales tiers
 
 `crop_protection_npv.py` also evaluates two blocks added for the empirical
@@ -119,7 +130,21 @@ comparison in the article:
    **$273m** at 9.0% WACC (vs. **$311m** today, `+13.9%`), **$418m** at 13.5%
    (vs. **$509m** today, `+21.6%`), and **$479m** at 15% IRR (vs. **$596m**
    today, `+24.4%`) — with nearly the entire real increase explained by the
-   calendar lengthening from 8.3 to 11 years rather than cost inflation.
+   calendar lengthening from 8.3 to 11 years rather than cost inflation. A
+   nested `deflator_sensitivity` block also evaluates the 1995 base under the US
+   BEA GDP implicit price deflator (`GDPDEF`, `66.937` → `122.443`, factor
+   `1.8292`, `$278.0m` in 2023$, `+10.4%` real cost move) and the BEA private
+   fixed R&D chain-type price index (`Y006RG3A086NBEA`, `67.471` → `117.075`,
+   factor `1.7352`, `$263.7m` in 2023$, `+16.4%` real cost move).
+4. **Field-stage in-licensing frontier (`inlicensing_frontier`):** solves for
+   required peak sales when an originator licenses an already-screened lead at
+   the start of early development (`t = 5.0`), skipping Phases 0–1 Research
+   (`$133.4m` and five years of compounding) and funding the remaining `$173.6m`
+   of development and registration over six years alongside an upfront fee
+   (`$0m`, `$25m`, `$50m`) and a running sales royalty (`0%`–`10%`). At an
+   illustrative `$25m` upfront and `6%` royalty, the 15% IRR hurdle falls from
+   **$596m** (full in-house) to **$353m** (`-41%`), and the 9.0% WACC hurdle
+   falls from **$311m** to **$213m**.
 
 ## The alternative construction
 
