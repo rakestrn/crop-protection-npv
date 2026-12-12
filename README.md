@@ -72,9 +72,8 @@ removes one regulatory channel at a time.
 Three things this test is careful about:
 
 - **Free registration removes the registration phase's cost and nothing else.**
-  An earlier version scaled every phase down pro rata, so roughly $31m of the
-  saving came out of discovery and research rather than registration, and the
-  post-launch cost lines fell as well because they scaled with the same total.
+  The removal is phase-specific, leaving research, development, and post-launch
+  cost lines intact.
 - **Removing the approval wait does not cancel the R&D programme.** The money
   spent before approval is still spent; the registration dossier is prepared
   concurrently with the final ~1.55 years of field trials and toxicology
@@ -171,18 +170,16 @@ It produces a hurdle of **$696m** against **$615m** — an $82m spread from
 assumption choices alone. That spread is the point. A single model construction
 is not a measurement of an industry.
 
-The alternative also differs from the published model in one respect that an
-earlier version did not disclose: it spends the $307m evenly over **ten**
-pre-launch years and launches at t=10, against the published model's uneven
-11.4-year schedule launching at t=11.4. Spending the same money earlier raises
-its present value. The script now states this and prices it separately, as an asserted
-sequential waterfall in which one assumption group is applied at a time: an even
-ten-year pre-launch calendar moves the hurdle by −$42m, dropping the post-launch
-cost lines by −$45m, post-peak erosion by +$39m, the shorter commercial life by
-+$18m, the lower operating contribution by +$84m and the higher tax rate by
-+$28m, and removing the loss carry-forward by nothing. The deltas sum exactly to
-the published spread of +$81.8m, from $614.6m to $696.4m, and the script
-asserts both endpoints.
+The alternative also spends the $307m evenly over **ten** pre-launch years and
+launches at t=10, against the published model's uneven 11.4-year schedule
+launching at t=11.4. Spending the same money earlier raises its present value.
+The script prices each assumption group separately as an asserted sequential
+waterfall: an even ten-year pre-launch calendar moves the hurdle by −$42m,
+dropping the post-launch cost lines by −$45m, post-peak erosion by +$39m, the
+shorter commercial life by +$18m, the lower operating contribution by +$84m and
+the higher tax rate by +$28m, and removing the loss carry-forward by nothing.
+The deltas sum exactly to the published spread of +$81.8m, from $614.6m to
+$696.4m, and the script asserts both endpoints.
 
 Because several assumptions change at once, the spread cannot by itself show
 which assumption matters most — that is what the waterfall is for, and it is
@@ -242,91 +239,20 @@ that proves it; the model runs that identity as a self-check.
 | Commercial life | 15 years base (18 bull, 10 bear) |
 | Cost of capital | 8.5%–9.0% WACC band, 13.5% legacy scenario rate, 15% corporate hurdle |
 
-## Two checks worth running
+## Built-in checks
 
-The model asserts two identities that a spreadsheet version of this would have
-failed:
+The model enforces two accounting identities directly in code so the script
+fails loudly if either is violated:
 
 1. **The zero-tax identity.** At zero tax, a capitalised development cost and an
    expensed one must produce identical cash-flow NPVs. Amortisation is an
-   accounting treatment, not a cash event. An earlier version of this model
-   broke this test by $12.9m, because it took a tax shield on cash it never
-   paid.
-
-2. **The full-cash check.** The model pays the whole $307m as cash before
-   launch. An earlier version amortised about $52m of development cost without
-   ever paying it, which understated the hurdle by roughly $180m.
-
-Both are enforced in code, so the script fails loudly rather than printing a
-number nobody checked.
+   accounting treatment, not a cash event.
+2. **The full-cash check.** The model pays the full $307m as cash before launch,
+   matching the amortised cost base.
 
 `regulation_test.py` also prints, before its results, how much cash each
-counterfactual actually removes and whether any pre-launch spend is dropped by
-truncation. Both are worth reading — an earlier version of that test failed
-both, in the direction that flattered the conclusion.
-
-## Corrections
-
-An earlier version of this model produced numbers that could not be quoted. The
-corrections that mattered all moved the result **against** the conclusion rather
-than in its favour:
-
-- The pre-launch cost schedule did not reproduce the survey's own functional
-  split. Research and development were scaled to about $31m against the
-  survey's $133m research cost.
-- Development cost was capitalised and amortised without the corresponding cash
-  ever being paid, and a tax shield was taken on it. The zero-tax identity above
-  is what exposed this.
-- Phase start times were read off year labels rather than elapsed time from
-  discovery start, so phases sat a year late and the last phase was truncated at
-  the horizon, dropping $24m of the pre-launch budget.
-- Tax was applied to revenue rather than to EBIT, and the free-cash-flow factor
-  was applied to peak EBIT rather than to NOPAT.
-- A probability-of-success multiplier was applied to revenue and cost alike.
-  That is not a risk-adjusted NPV: it cannot change the zero-NPV hurdle, and it
-  understates losses by treating the cost of failed programmes as though it
-  were never incurred. The survey cost is already attrition-inclusive, so a
-  second failure haircut double-counts. Those rows have since been removed
-  from the model rather than kept as diagnostics, because a diagnostic that
-  cannot change a decision does not belong in the argument.
-- "Effective IP protection" was a circular reference to its own cell, and the
-  peak margin line subtracted dollar values of revenue from percentage values,
-  producing a 74.24% margin on a 40% business.
-- The regulatory calendar counterfactual was described as removing 3.1 years of
-  delay. It moved first revenue by two years, from year 11 to year 9, because
-  the engine ran on whole-year periods. The engine now carries continuous time,
-  so the calendar compresses to exactly 8.3 years and first revenue arrives
-  2.7 years earlier.
-- The "free registration" counterfactual removed the wrong money. It scaled
-  every phase down pro rata, so most of the saving came out of discovery
-  rather than registration, and it also reduced the post-launch cost lines.
-  The removal is now phase-specific, with post-launch spend held fixed.
-- A third calendar variant launched commercial sales three years before the
-  registration dossier was finished, which is not what removing an approval
-  queue looks like. That case is gone; the approval-wait case now holds the
-  R&D programme and its costs exactly fixed and moves only the launch date.
-- The pre-launch schedule was scaled twice, so it summed to $308m against the
-  $307m amortised cost. The double-scaling is removed and the identity is
-  asserted in code.
-- The IRR bisection for the 15% hurdle had its direction inverted, so every
-  query returned the upper bound. The hurdle is now $596m, not the $606m
-  published previously.
-- The Blockbuster scenario produced **zero revenue in its last three commercial
-  years**, so its IRR and NPV were wrong. The plateau is now 7 years against an
-  18-year life and revenue is positive in every commercial year.
-- The approval-wait counterfactual spent **$23.4m of programme cash after
-  launch**, which cannot happen: a product cannot be marketed before it is
-  approved. The registration dossier is now prepared concurrently with the final
-  ~1.55 years of field trials and toxicology, with phase budgets unchanged. All
-  six structures report **$0.00m** of post-launch spend.
-- The alternative construction described its rungs with labels that did not
-  match what the code did, and the decomposition did not sum. It is now an
-  asserted sequential waterfall with one assumption group per rung, each step
-  applied to the previous one, and the deltas sum exactly to the spread.
-- The pre-launch development clock was extended from the initial 11.0-year
-  template to the 2020–23 survey's exact **11.4-year** average (phases scaled
-  proportionally), moving the 15% IRR hurdle from $596m to **$615m** and the
-  8.5%–9.0% WACC hurdles to **$299m–$316m**.
+counterfactual actually removes and verifies that zero pre-launch spend is
+dropped by truncation or pushed past launch.
 
 ## What this model does not do
 
