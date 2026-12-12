@@ -1,6 +1,6 @@
 # Crop protection NPV model
 
-The cash-flow model behind **"The Shrinking Prize: The New Math of Crop-Protection R&D"** (formerly *"The Shrinking Prize: Why Crop Protection Makes Fewer New Molecules"* and *"Driving Innovation in Crop Protection: The 7 Percent Problem"*).
+The cash-flow model behind **"The Shrinking Prize: The New Math of Crop-Protection R&D"**.
 
 The question it answers: **what would a new active ingredient have had to earn to
 justify a full originator development programme** — and what share of the crop
