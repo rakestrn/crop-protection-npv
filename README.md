@@ -1,6 +1,6 @@
 # Crop protection NPV model
 
-The cash-flow model behind **"The Shrinking Prize: Why Crop Protection Makes Fewer New Molecules"** (formerly *"Driving Innovation in Crop Protection: The 7 Percent Problem"*).
+The cash-flow model behind **"The Shrinking Prize: The New Math of Crop-Protection R&D"** (formerly *"The Shrinking Prize: Why Crop Protection Makes Fewer New Molecules"* and *"Driving Innovation in Crop Protection: The 7 Percent Problem"*).
 
 The question it answers: **what would a new active ingredient have had to earn to
 justify a full originator development programme** — and what share of the crop
@@ -23,8 +23,8 @@ python3 alternative_construction.py       # an independent second construction
 Each script writes a JSON file next to itself with the results, so the numbers
 in the article can be checked without reading the code.
 
-This is the model behind [The Shrinking Prize: Why Crop Protection Makes Fewer
-New Molecules](https://blog.ryanrakestraw.com/the-shrinking-prize-why-crop-protection-makes-fewer-new-molecules/).
+This is the model behind [The Shrinking Prize: The New Math of Crop-Protection
+R&D](https://blog.ryanrakestraw.com/the-shrinking-prize-the-new-math-of-crop-protection-r-d/).
 
 ---
 
