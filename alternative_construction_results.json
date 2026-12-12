@@ -1,7 +1,7 @@
 {
   "alternative_15pct_irr_hurdle": 696.3551388721,
-  "published_model_15pct_irr_hurdle": 595.7690903759,
-  "spread": -100.5860484962,
+  "published_model_15pct_irr_hurdle": 614.5891096495,
+  "spread": -81.7660292226,
   "assumptions": {
     "dev_cost": 307.0,
     "operating_contribution": 0.35,
@@ -14,7 +14,7 @@
     "loss_carryforward": false
   },
   "waterfall": {
-    "step0_published_baseline": 595.7690903759,
+    "step0_published_baseline": 614.5891096495,
     "step1_even_10yr_prelaunch": 572.3986675727,
     "step2_drop_post_launch_costs": 527.3190913555,
     "step3_erosion_15_to_25pct": 566.2247504069,
@@ -22,14 +22,14 @@
     "step5_margin_40pct_to_35pct": 668.0637075491,
     "step6_tax_21pct_to_25pct": 696.3551388721,
     "step7_no_loss_carryforward": 696.3551388721,
-    "delta_prelaunch_timing": -23.3704228033,
+    "delta_prelaunch_timing": -42.1904420768,
     "delta_drop_post_launch_costs": -45.0795762172,
     "delta_erosion": 38.9056590514,
     "delta_commercial_life": 18.3309936986,
     "delta_margin": 83.5079634436,
     "delta_tax": 28.291431323,
     "delta_no_loss_carryforward": 0.0,
-    "total_spread": 100.5860484962
+    "total_spread": 81.7660292226
   },
   "cohort_mean": 48.6,
   "cohort_implied_peak": 121.5

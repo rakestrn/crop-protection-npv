@@ -14,11 +14,12 @@ Writes results to crop_protection_npv_model_results.json.
 
 KEY INPUTS AND ASSUMPTIONS
 --------------------------
-- Pre-launch R&D ($307m over an 11-year, 5-phase schedule): carries the
+- Pre-launch R&D ($307m over an 11.4-year, 5-phase schedule): carries the
   survey's functional totals — research $133m (biology $46m, chemistry $75m,
   tox/env $12m), development $138m (chemistry $32m, field trials $59m,
   toxicology $23m, environmental chemistry $24m) and registration $35m.
-  Phase timing is this model's assumption; functional totals are the survey's.
+  Phase proportions follow the 11-year template scaled proportionally to
+  11.4 years so the modelled clock matches the 2020-23 survey average.
 - Post-launch cash ($76m, model assumption): $25m launch marketing (year 0,
   expensed), $30m manufacturing scale-up (year 0, depreciated straight-line
   over 5 years; also tested at $0m because the survey's development bucket
@@ -55,9 +56,8 @@ import os
 
 # --------------------------------------------------------------- constants
 
-DEV_YEARS = 11          # pre-launch development period (t=0 to t=11)
+DEV_YEARS = 11.4        # pre-launch development period (t=0 to t=11.4, survey average)
 SURVEY_TOTAL = 306.0    # sum of the survey's rounded function components ($m)
-REFERENCE_DEV_COST = 306.0
 
 # Post-launch cost lines ($m), held fixed across counterfactuals.
 LAUNCH_MARKETING = 25.0     # commercial year 0, expensed
@@ -66,13 +66,15 @@ SCALEUP_LIFE = 5
 STEWARD = 21.0              # spread evenly over first STEWARD_YEARS years
 STEWARD_YEARS = 4
 
-# Pre-launch phases: (start_year, duration_years, cost_$m).
+# Pre-launch phases: (start_year, duration_years, cost_$m), scaled
+# proportionally from the 11-year phase template to the 11.4-year survey clock.
+_TIME_SCALE_11_4 = DEV_YEARS / 11.0
 PHASES = [
-    (0.0, 2.5, 46.0),   # Discovery & biological screening   (research: biology)
-    (2.5, 2.5, 87.0),   # Lead optimisation & research chem  (research: chem + tox/env)
-    (5.0, 2.0, 56.0),   # Early development & env chemistry   (development: chem + env)
-    (7.0, 2.5, 82.0),   # Field trials & toxicology          (development: trials + tox)
-    (9.5, 1.5, 35.0),   # Registration                      (registration)
+    (0.0 * _TIME_SCALE_11_4, 2.5 * _TIME_SCALE_11_4, 46.0),   # Discovery & biological screening   (research: biology)
+    (2.5 * _TIME_SCALE_11_4, 2.5 * _TIME_SCALE_11_4, 87.0),   # Lead optimisation & research chem  (research: chem + tox/env)
+    (5.0 * _TIME_SCALE_11_4, 2.0 * _TIME_SCALE_11_4, 56.0),   # Early development & env chemistry   (development: chem + env)
+    (7.0 * _TIME_SCALE_11_4, 2.5 * _TIME_SCALE_11_4, 82.0),   # Field trials & toxicology          (development: trials + tox)
+    (9.5 * _TIME_SCALE_11_4, 1.5 * _TIME_SCALE_11_4, 35.0),   # Registration                      (registration)
 ]
 REGISTRATION_PHASE_INDEX = 4
 LEAD_1995 = 8.3         # 1995 survey benchmark lead time (years)
@@ -507,7 +509,7 @@ def main() -> None:
     print("   Working capital is taken at Corteva's 35% of revenue, the lower of")
     print("   the two filed balance-sheet ratios. The FMC ratio (72%) is run")
     print("   separately below; neither is a point estimate for the industry.")
-    for r in (0.085, 0.135, 0.15):
+    for r in (0.085, 0.090, 0.135, 0.15):
         plain = breakeven_npv(b["dev_cost"], b["ebit_margin"], b["tax"], b["life"], r)
         nwc = breakeven_npv(b["dev_cost"], b["ebit_margin"], b["tax"], b["life"], r,
                              working_capital=CORTEVA_WC)
@@ -534,10 +536,22 @@ def main() -> None:
         ve = breakeven_irr(HURDLE_IRR, b["dev_cost"], b["ebit_margin"], b["tax"],
                            b["life"], b["discount"], working_capital=wc,
                            tax_shield=True, expense_rd=True)
+        v_85 = breakeven_npv(b["dev_cost"], b["ebit_margin"], b["tax"],
+                             b["life"], 0.085, working_capital=wc)
+        ve_85 = breakeven_npv(b["dev_cost"], b["ebit_margin"], b["tax"],
+                              b["life"], 0.085, working_capital=wc,
+                              tax_shield=True, expense_rd=True)
+        v_90 = breakeven_npv(b["dev_cost"], b["ebit_margin"], b["tax"],
+                             b["life"], 0.090, working_capital=wc)
+        ve_90 = breakeven_npv(b["dev_cost"], b["ebit_margin"], b["tax"],
+                              b["life"], 0.090, working_capital=wc,
+                              tax_shield=True, expense_rd=True)
         print(f"   {label}: 15% IRR hurdle ${v:,.0f}m | "
               f"with group offset and R&D expensed ${ve:,.0f}m")
         out.setdefault("working_capital_range", {})[label] = {
-            "irr_hurdle": v, "irr_hurdle_shield_expensed": ve}
+            "irr_hurdle": v, "irr_hurdle_shield_expensed": ve,
+            "npv_zero_8_5pct": v_85, "npv_zero_8_5pct_shield_expensed": ve_85,
+            "npv_zero_9_0pct": v_90, "npv_zero_9_0pct_shield_expensed": ve_90}
 
     print()
     print("Manufacturing scale-up: the survey's development total already")
@@ -553,7 +567,6 @@ def main() -> None:
     print(f"   15% IRR hurdle is ${be_irr:,.0f}m at any discount rate; NPV-zero "
           f"at 8.5% is ${breakeven_npv(b['dev_cost'], b['ebit_margin'], b['tax'], b['life'], 0.085):,.0f}m")
     print("   (the IRR-based hurdle is discount-rate independent by construction)")
-    print("   8.5% is an author-selected low case, not a sourced market rate.")
     out["irr_hurdle_at_15pct"] = be_irr
 
     # 1995 vs 2020-23 real-terms benchmark comparison (US BLS CPI-U 152.4 -> 304.702).
@@ -622,12 +635,12 @@ def main() -> None:
         print(f"   {label_r:16}: 1995 nom ${h_1995_nom:5.0f}m -> "
               f"1995 in 2023$ (8.3y) ${h_1995_real:5.0f}m | "
               f"2023$ at 8.3y ${h_2023_at_1995_cal:5.0f}m | "
-              f"2023$ at 11y ${h_2023:5.0f}m ({pct_chg:+.1f}% real)")
+              f"2023$ at {DEV_YEARS:.1f}y ${h_2023:5.0f}m ({pct_chg:+.1f}% real)")
         real_comp["hurdles"][label_r] = {
             "1995_nominal_m": h_1995_nom,
             "1995_in_2023_usd_8_3yr_m": h_1995_real,
             "2023_cost_at_1995_8_3yr_calendar_m": h_2023_at_1995_cal,
-            "2023_published_11yr_m": h_2023,
+            "2023_published_11_4yr_m": h_2023,
             "real_change_pct": pct_chg,
         }
 
@@ -649,9 +662,12 @@ def main() -> None:
         h85_def = breakeven_npv(r_dev, b["ebit_margin"], b["tax"], b["life"], 0.085, **kw_def)
         h90_def = breakeven_npv(r_dev, b["ebit_margin"], b["tax"], b["life"], 0.090, **kw_def)
         h15_def = breakeven_irr(HURDLE_IRR, r_dev, b["ebit_margin"], b["tax"], b["life"], b["discount"], **kw_def)
-        h85_now = real_comp["hurdles"]["8.5% WACC"]["2023_published_11yr_m"]
-        h90_now = real_comp["hurdles"]["9.0% WACC"]["2023_published_11yr_m"]
-        h15_now = real_comp["hurdles"]["15.0% IRR hurdle"]["2023_published_11yr_m"]
+        h85_now = real_comp["hurdles"]["8.5% WACC"]["2023_published_11_4yr_m"]
+        h90_now = real_comp["hurdles"]["9.0% WACC"]["2023_published_11_4yr_m"]
+        h15_now = real_comp["hurdles"]["15.0% IRR hurdle"]["2023_published_11_4yr_m"]
+        h85_83_now = real_comp["hurdles"]["8.5% WACC"]["2023_cost_at_1995_8_3yr_calendar_m"]
+        h90_83_now = real_comp["hurdles"]["9.0% WACC"]["2023_cost_at_1995_8_3yr_calendar_m"]
+        h15_83_now = real_comp["hurdles"]["15.0% IRR hurdle"]["2023_cost_at_1995_8_3yr_calendar_m"]
         alt_deflators[def_name] = {
             "index_1995": idx_95,
             "index_2023": idx_23,
@@ -660,22 +676,25 @@ def main() -> None:
             "real_dev_cost_change_pct": (b["dev_cost"] / r_dev - 1.0) * 100.0,
             "hurdle_8_5pct_wacc_1995_real_m": h85_def,
             "hurdle_8_5pct_wacc_real_change_pct": (h85_now / h85_def - 1.0) * 100.0,
+            "hurdle_8_5pct_wacc_cost_share_of_increase_pct": ((h85_83_now - h85_def) / (h85_now - h85_def)) * 100.0,
             "hurdle_9_0pct_wacc_1995_real_m": h90_def,
             "hurdle_9_0pct_wacc_real_change_pct": (h90_now / h90_def - 1.0) * 100.0,
+            "hurdle_9_0pct_wacc_cost_share_of_increase_pct": ((h90_83_now - h90_def) / (h90_now - h90_def)) * 100.0,
             "hurdle_15pct_irr_1995_real_m": h15_def,
             "hurdle_15pct_irr_real_change_pct": (h15_now / h15_def - 1.0) * 100.0,
+            "hurdle_15pct_irr_cost_share_of_increase_pct": ((h15_83_now - h15_def) / (h15_now - h15_def)) * 100.0,
         }
     real_comp["deflator_sensitivity"] = alt_deflators
     out["real_terms_1995_comparison"] = real_comp
 
-    # Field-stage in-licensing breakeven frontier (skipping Phase 0-1 Research, t=0..5,
-    # launching 6.0 years after licensing with upfront fee + running sales royalty).
+    # Field-stage in-licensing breakeven frontier (skipping Phase 0-1 Research,
+    # launching ~6.22 years after licensing with upfront fee + running sales royalty).
     full_scaled = scaled_phase_costs(b["dev_cost"])
     research_skipped = full_scaled[0] + full_scaled[1]
+    t_research_end = PHASES[2][0]
+    lic_time_to_launch = DEV_YEARS - t_research_end
     lic_base_phases = [
-        (0.0, 2.0, full_scaled[2]),
-        (2.0, 2.5, full_scaled[3]),
-        (4.5, 1.5, full_scaled[4]),
+        (s - t_research_end, d, c) for (s, d, _), c in zip(PHASES[2:], full_scaled[2:])
     ]
     lic_dev_reg_cost = sum(c for _, _, c in lic_base_phases)
 
@@ -686,15 +705,15 @@ def main() -> None:
         eff_mg = b["ebit_margin"] - royalty
         if is_irr:
             return breakeven_irr(rate, tot_cap, eff_mg, b["tax"], b["life"], b["discount"],
-                                 phase_costs=c_vec, phases=ph, launch_offset=6.0)
+                                 phase_costs=c_vec, phases=ph, launch_offset=lic_time_to_launch)
         return breakeven_npv(tot_cap, eff_mg, b["tax"], b["life"], rate,
-                             phase_costs=c_vec, phases=ph, launch_offset=6.0)
+                             phase_costs=c_vec, phases=ph, launch_offset=lic_time_to_launch)
 
     roy_grid = [0.00, 0.02, 0.04, 0.05, 0.06, 0.08, 0.10]
     inlic: dict = {
         "research_cost_skipped_m": research_skipped,
         "remaining_dev_and_reg_cost_m": lic_dev_reg_cost,
-        "time_to_launch_years": 6.0,
+        "time_to_launch_years": lic_time_to_launch,
         "royalty_grid": roy_grid,
         "inhouse_15pct_irr_by_royalty": {
             f"{r:.2f}": breakeven_irr(HURDLE_IRR, b["dev_cost"], b["ebit_margin"] - r, b["tax"], b["life"], b["discount"])
@@ -706,16 +725,28 @@ def main() -> None:
             }
             for up in (0.0, 25.0, 50.0)
         },
+        "inlicensed_8_5pct_wacc_by_upfront_and_royalty": {
+            f"upfront_{int(up)}m": {
+                f"{r:.2f}": solve_inlicensed(up, r, 0.085, False) for r in roy_grid
+            }
+            for up in (0.0, 25.0, 50.0)
+        },
         "inlicensed_9_0pct_wacc_by_upfront_and_royalty": {
             f"upfront_{int(up)}m": {
                 f"{r:.2f}": solve_inlicensed(up, r, 0.090, False) for r in roy_grid
             }
             for up in (0.0, 25.0, 50.0)
         },
+        "upfront_25m_1_5x_attrition_6pct_royalty": {
+            "effective_upfront_m": 37.5,
+            "npv_zero_at_8_5pct": solve_inlicensed(37.5, 0.06, 0.085, False),
+            "npv_zero_at_9_0pct": solve_inlicensed(37.5, 0.06, 0.090, False),
+            "irr_15pct_hurdle": solve_inlicensed(37.5, 0.06, HURDLE_IRR, True),
+        },
     }
     out["inlicensing_frontier"] = inlic
     print()
-    print("In-licensing frontier (skipping Phase 0-1 Research $133.4m, 6.0 yrs to launch):")
+    print(f"In-licensing frontier (skipping Phase 0-1 Research $133.4m, {lic_time_to_launch:.2f} yrs to launch):")
     print(f"   Full in-house (0% royalty, 15% IRR): ${inlic['inhouse_15pct_irr_by_royalty']['0.00']:,.0f}m")
     print(f"   In-licensed ($25m upfront + 6% royalty, 15% IRR): "
           f"${inlic['inlicensed_15pct_irr_by_upfront_and_royalty']['upfront_25m']['0.06']:,.0f}m "
@@ -777,7 +808,7 @@ def main() -> None:
     cf_lic_0tax = sum(cf for _, cf in cashflow_pairs(
         200.0, lic_dev_reg_cost, 0.40, 0.0, 15,
         phase_costs=[c for _, _, c in lic_base_phases],
-        phases=lic_base_phases, launch_offset=6.0))
+        phases=lic_base_phases, launch_offset=lic_time_to_launch))
     assert abs((cf_lic_0tax - cf_full_0tax) - research_skipped) < 1e-6, \
         "licensed zero-tax cash advantage must equal skipped research phases"
     print(f"   zero tax, $0 upfront, 0% royalty: licensed vs in-house cash diff = "

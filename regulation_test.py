@@ -4,12 +4,12 @@ Regulatory cost and delay counterfactuals for the crop-protection NPV model.
 
 Compares six pre-launch structures on the base-case parameters ($307m R&D,
 40% operating contribution, 21% tax, 15-year commercial life):
-  1. baseline (as published)          survey cost and 11-year timeline
-  2. free registration                $35m registration phase removed at t=9.5-11.0
-  3. 1995-speed calendar              pre-launch calendar compressed to 8.3 years
+  1. baseline (as published)          survey cost and 11.4-year timeline
+  2. free registration                $35m registration phase removed at t=9.85-11.40
+  3. 1995-speed calendar              pre-launch calendar compressed to 8.3 years (-3.1 yrs)
   4. approval wait removed            R&D budgets unchanged; dossier prepared
-                                      concurrently with late field trials (t=8.0-9.5)
-                                      and product launched at t=9.5
+                                      concurrently with late field trials (t=8.29-9.85)
+                                      and product launched at t=9.85
   5. both                             free registration + 1995-speed calendar
   6. both, plus approval wait removed free registration + 1995 calendar + launch at t=7.17
 
@@ -38,7 +38,6 @@ MARGIN, TAX, DISC, LIFE = (BASE["ebit_margin"], BASE["tax"],
 COHORT_MEAN = 48.6
 IMPLIED_COHORT_PEAK = COHORT_MEAN / m.PENETRATION[12]
 
-REGISTRATION_COST = 35.0
 LEAD_1995 = m.LEAD_1995
 DEV_YEARS = m.DEV_YEARS
 LEAD_SCALE = LEAD_1995 / DEV_YEARS
@@ -48,11 +47,13 @@ REG_REMOVED = (m.scaled_phase_costs(COST)[m.REGISTRATION_PHASE_INDEX]
                - COSTS_NO_REG[m.REGISTRATION_PHASE_INDEX])
 
 # Approval-wait counterfactual: dossier prepared concurrently with the final
-# 1.5 years of field trials/toxicology (t=8.0 to 9.5) and product launched at
-# t=9.5 so no pre-launch spend falls after launch.
-APPROVAL_WAIT_LAUNCH = 9.5
+# ~1.55 years of field trials/toxicology (t=8.29 to 9.85) and product launched at
+# t=9.85 so no pre-launch spend falls after launch.
+_REG_START, _REG_DUR, _REG_RAW = m.PHASES[m.REGISTRATION_PHASE_INDEX]
+APPROVAL_WAIT_LAUNCH = _REG_START
 PHASES_NO_APPROVAL_WAIT = list(m.PHASES)
-PHASES_NO_APPROVAL_WAIT[m.REGISTRATION_PHASE_INDEX] = (8.0, 1.5, 35.0)
+PHASES_NO_APPROVAL_WAIT[m.REGISTRATION_PHASE_INDEX] = (
+    APPROVAL_WAIT_LAUNCH - _REG_DUR, _REG_DUR, _REG_RAW)
 
 STRUCTURES = {
     "baseline (as published)": dict(
@@ -267,6 +268,27 @@ all_closed = [(gap_base - v["irr_15pct_hurdle"]) / (gap_base - COHORT_MEAN)
 all_closed_peak = [(gap_base - v["irr_15pct_hurdle"])
                    / (gap_base - IMPLIED_COHORT_PEAK)
                    for v in results.values()]
+nonbase_keys = [k for k in results if k != "baseline (as published)"]
+all_closed_85 = [
+    (base["npv_zero_at_0.085"] - results[k]["npv_zero_at_0.085"])
+    / (base["npv_zero_at_0.085"] - COHORT_MEAN)
+    for k in nonbase_keys
+]
+all_closed_85_peak = [
+    (base["npv_zero_at_0.085"] - results[k]["npv_zero_at_0.085"])
+    / (base["npv_zero_at_0.085"] - IMPLIED_COHORT_PEAK)
+    for k in nonbase_keys
+]
+all_closed_90 = [
+    (base["npv_zero_at_0.090"] - results[k]["npv_zero_at_0.090"])
+    / (base["npv_zero_at_0.090"] - COHORT_MEAN)
+    for k in nonbase_keys
+]
+all_closed_90_peak = [
+    (base["npv_zero_at_0.090"] - results[k]["npv_zero_at_0.090"])
+    / (base["npv_zero_at_0.090"] - IMPLIED_COHORT_PEAK)
+    for k in nonbase_keys
+]
 print()
 print(f"  Share of the distance from the ${gap_base:,.0f}m hurdle to the "
       f"${COHORT_MEAN}m cohort 2022 revenue")
@@ -371,6 +393,12 @@ out = {"structures": results, "cohort_mean": COHORT_MEAN,
        "gap_closure_range_vs_revenue": [min(all_closed), max(all_closed)],
        "gap_closure_range_vs_implied_peak": [min(all_closed_peak),
                                              max(all_closed_peak)],
+       "gap_closure_8_5pct_range_vs_revenue": [min(all_closed_85), max(all_closed_85)],
+       "gap_closure_8_5pct_range_vs_implied_peak": [min(all_closed_85_peak),
+                                                    max(all_closed_85_peak)],
+       "gap_closure_9_0pct_range_vs_revenue": [min(all_closed_90), max(all_closed_90)],
+       "gap_closure_9_0pct_range_vs_implied_peak": [min(all_closed_90_peak),
+                                                    max(all_closed_90_peak)],
        "baseline_total_cash_outflow": base_out,
        "registration_cost_removed": REG_REMOVED,
        "rates": RATES,

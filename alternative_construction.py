@@ -3,10 +3,10 @@
 Alternative DCF construction from the same $307m AgbioInvestor cost base.
 
 Tests how much the 15% IRR peak-sales hurdle moves when rebuilt under a
-different set of defensible structural assumptions ($696m vs. $596m in
-crop_protection_npv.py), and decomposes the $101m spread into an exact
+different set of defensible structural assumptions ($696m vs. $615m in
+crop_protection_npv.py), and decomposes the $82m spread into an exact
 seven-step sequential waterfall:
-  1. Even 10-year pre-launch spend (launch at t=10) vs. uneven 11-year phases
+  1. Even 10-year pre-launch spend (launch at t=10) vs. uneven 11.4-year phases
   2. No separate post-launch cost lines ($0m vs. $76m)
   3. Post-peak erosion of 25%/yr vs. 15%/yr
   4. Commercial life of 10 years vs. 15 years
@@ -38,7 +38,7 @@ LIFE = 10                 # commercial years, and the amortisation period
 HURDLE = 0.15             # the corporate hurdle
 EROSION = 0.25            # post-peak decline, per year, as a fraction of peak
 
-# Pre-launch calendar. The published model runs an uneven eleven-year
+# Pre-launch calendar. The published model runs an uneven 11.4-year
 # programme; this construction spends the money evenly over ten years. The
 # difference is disclosed and priced in the waterfall below.
 PRE_YEARS = 10
@@ -153,7 +153,7 @@ def bridge_cashflows(peak_sales: float, *, margin: float, tax: float,
         pre = [(float(i), -DEV_COST / PRE_YEARS) for i in range(PRE_YEARS)]
         launch_t = float(PRE_YEARS)
     else:
-        # The published model's calendar: the eleven-year uneven phase
+        # The published model's calendar: the 11.4-year uneven phase
         # schedule, taken from the published script so the two cannot drift.
         pre = [(t, -amt)
                for t, amt in m.pre_launch_pairs(m.scaled_phase_costs(DEV_COST))]
@@ -239,7 +239,7 @@ if __name__ == "__main__":
     print(f"  tax                       {TAX:.0%}  (published model: 21%)")
     print(f"  separate post-launch cost lines: none  (published model: $76m)")
     print(f"  pre-launch calendar       {PRE_YEARS} years, spent evenly"
-          f"  (published model: 11 years, uneven)")
+          f"  (published model: {m.DEV_YEARS:.1f} years, uneven)")
     print(f"  loss carry-forward        none  (published model: yes)")
     print()
     print(f"  Peak sales for a {HURDLE:.0%} IRR")

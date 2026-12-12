@@ -35,12 +35,12 @@ ingredient with a 15-year commercial life.
 
 | | Peak sales needed |
 |---|---:|
-| NPV = 0 at a 7.5% discount rate | $262m |
-| NPV = 0 at an 8.5% discount rate | $294m |
-| NPV = 0 at a 9.0% discount rate | **$311m** |
-| NPV = 0 at a 10.5% discount rate | $367m |
-| NPV = 0 at a 13.5% discount rate | **$509m** |
-| 15% IRR hurdle | **$596m** |
+| NPV = 0 at a 7.5% discount rate | $266m |
+| NPV = 0 at an 8.5% discount rate | $299m |
+| NPV = 0 at a 9.0% discount rate | **$316m** |
+| NPV = 0 at a 10.5% discount rate | $375m |
+| NPV = 0 at a 13.5% discount rate | **$523m** |
+| 15% IRR hurdle | **$615m** |
 | 15% IRR hurdle, alternative construction | $696m |
 
 Two different numbers, and they are not interchangeable:
@@ -49,9 +49,11 @@ Two different numbers, and they are not interchangeable:
 - The **15% IRR hurdle** does not, because the IRR of a cash-flow vector does not
   depend on the rate at which you discount it.
 
-The 8.5% rate is **author-selected**, not a market rate. No source publishes it.
-It is used as a deliberately low case: a hurdle below what any disclosed cost of
-capital supports would flatter the conclusion the article argues against itself.
+The **8.5%–9.0%** range anchors the upper half of the major originators'
+disclosed after-tax cost-of-capital rates (6.74%–8.8% across BASF, Bayer Group,
+Syngenta and Bayer Crop Science; Damodaran January 2026 specialty chemical
+7.25%, farming/agriculture 7.27%). The **13.5%** rate is a legacy scenario
+discount rate retained for continuity.
 
 ## The regulatory counterfactuals
 
@@ -60,10 +62,10 @@ removes one regulatory channel at a time.
 
 | Structure | NPV=0 @ 8.5% | NPV=0 @ 13.5% | 15% IRR hurdle |
 |---|---:|---:|---:|
-| Baseline (as published) | $294m | $509m | $596m |
-| Free registration | $274m | $481m | $566m |
+| Baseline (as published, 11.4-year clock) | $299m | $523m | $615m |
+| Free registration | $279m | $496m | $585m |
 | 1995-speed development calendar | $262m | $422m | $484m |
-| Approval wait removed, R&D programme unchanged | $264m | $429m | $493m |
+| Approval wait removed, R&D programme unchanged | $267m | $439m | $506m |
 | Both changes together | $243m | $396m | $455m |
 | Both, plus approval wait removed | $223m | $347m | $392m |
 
@@ -74,17 +76,20 @@ Three things this test is careful about:
   saving came out of discovery and research rather than registration, and the
   post-launch cost lines fell as well because they scaled with the same total.
 - **Removing the approval wait does not cancel the R&D programme.** The money
-  spent before approval is still spent, and the cost schedule is untouched.
-  Revenue starts 1.5 years earlier instead.
+  spent before approval is still spent; the registration dossier is prepared
+  concurrently with the final ~1.55 years of field trials and toxicology
+  (`t=8.29–9.85`), and commercial revenue starts at `t=9.85` instead of
+  `t=11.40`.
 - **This is not deregulation.** It removes one cost category and one calendar.
   It does not remove the regulatory constraint, and the article says so.
 
 Against the ten active ingredients launched in 2010 — $48.6m average realised
 2022 revenue, and about $121.5m implied peak on the model's own revenue path —
-removing both channels closes **26%** of the gap to realised revenue and **30%**
-of the gap to implied peak. Across the five regulatory counterfactuals tested,
-the range is **5% to 37%** against realised revenue and **6% to 43%** against
-implied peak (0% being the baseline against itself).
+removing both channels closes **28%** of the gap to realised revenue and **32%**
+of the gap to implied peak at a 15% IRR. Across the five regulatory
+counterfactuals tested, the range is **5% to 39%** against realised revenue and
+**6% to 45%** against implied peak at 15% IRR (**8% to 30%** and **11% to 42%**
+at an 8.5% cost of capital).
 
 Note that compressing the calendar also moves spend forward, and money spent
 earlier is discounted less. That effect raises the hurdle rather than lowering
@@ -95,13 +100,13 @@ automatically the more favourable one.
 `regulation_test.py` also evaluates a **revenue-side regulatory erosion** block
 (`revenue_side_erosion`, holding the $307m pre-launch cost base fixed): a
 year-10 renewal non-approval removing 25% of global revenue raises the 9.0% WACC
-hurdle from $311m to **$322m** (and the 15% IRR hurdle from $596m to **$611m**);
+hurdle from $316m to **$328m** (and the 15% IRR hurdle from $615m to **$631m**);
 an earlier year-8 regional withdrawal or vacatur removing 30% of revenue raises
-them to **$341m** and **$642m**; compressing effective commercial exclusivity to
-a 2-year plateau and 12-year life raises them to **$365m** and **$675m**; and
+them to **$347m** and **$662m**; compressing effective commercial exclusivity to
+a 2-year plateau and 12-year life raises them to **$372m** and **$697m**; and
 combining compressed exclusivity with a year-8 30% regional cut-off pushes them
-to **$387m** (+$76m at 9.0% WACC) and **$707m** (+$111m at 15% IRR) — nearly
-four times the impact of the $35m upfront registration dossier.
+to **$394m** (+$78m at 9.0% WACC) and **$729m** (+$115m at 15% IRR) — over
+three times the impact of the $35m upfront registration dossier.
 
 ## Sales-trajectory shapes and empirical peak-sales tiers
 
@@ -118,33 +123,36 @@ comparison in the article:
    15% fade / 15y life; diamide-like 10y ramp / no plateau / 15% fade / 15y life;
    fast niche SDHI 3y ramp / 8y plateau / 10% fade / 15y life; 20-year defended
    franchise 7y ramp / 8y plateau / 5% fade; and steep post-patent cliff 5y ramp
-   / 4y plateau / 25% fade / 15y life), spanning **$230m–$377m** across
-   8.5%–9.0% WACC and **$483m–$750m** at the 15% IRR hurdle.
+   / 4y plateau / 25% fade / 15y life), spanning **$233m–$384m** across
+   8.5%–9.0% WACC and **$498m–$773m** at the 15% IRR hurdle.
 3. **1995 vs. 2020–23 real-terms comparison (`real_terms_1995_comparison`):**
    using official US BLS CPI-U annual averages (`152.4` in 1995 and `304.702` in
    2023; multiplier `1.999357`), the 1995 survey cost of `$152.0m` equals
    **`$303.9m` in 2023 dollars** — within `1.0%` of the 2020–23 survey's
    `$307.0m`. Evaluated on the 1995 cost and `8.3-year` calendar (with
    post-launch lines scaled proportionally), the 1995 breakeven peak sales in
-   2023 dollars are **$260m** at 8.5% WACC (vs. **$294m** today, `+13.1%`),
-   **$273m** at 9.0% WACC (vs. **$311m** today, `+13.9%`), **$418m** at 13.5%
-   (vs. **$509m** today, `+21.6%`), and **$479m** at 15% IRR (vs. **$596m**
-   today, `+24.4%`) — with nearly the entire real increase explained by the
-   calendar lengthening from 8.3 to 11 years rather than cost inflation. A
+   2023 dollars are **$260m** at 8.5% WACC (vs. **$299m** today, `+15.0%`),
+   **$273m** at 9.0% WACC (vs. **$316m** today, `+15.9%`), **$418m** at 13.5%
+   (vs. **$523m** today, `+25.0%`), and **$479m** at 15% IRR (vs. **$615m**
+   today, `+28.3%`) — with 93%–96% of the real increase on CPI-U explained by
+   the calendar lengthening from 8.3 to 11.4 years rather than cost inflation. A
    nested `deflator_sensitivity` block also evaluates the 1995 base under the US
    BEA GDP implicit price deflator (`GDPDEF`, `66.937` → `122.443`, factor
-   `1.8292`, `$278.0m` in 2023$, `+10.4%` real cost move) and the BEA private
-   fixed R&D chain-type price index (`Y006RG3A086NBEA`, `67.471` → `117.075`,
-   factor `1.7352`, `$263.7m` in 2023$, `+16.4%` real cost move).
+   `1.8292`, `$278.0m` in 2023$, `+10.4%` real cost move; real hurdles
+   `+25.7%` to `+40.3%`) and the BEA private fixed R&D chain-type price index
+   (`Y006RG3A086NBEA`, `67.471` → `117.075`, factor `1.7352`, `$263.7m` in
+   2023$, `+16.4%` real cost move; real hurdles `+32.5%` to `+47.9%`).
 4. **Field-stage in-licensing frontier (`inlicensing_frontier`):** solves for
    required peak sales when an originator licenses an already-screened lead at
-   the start of early development (`t = 5.0`), skipping Phases 0–1 Research
-   (`$133.4m` and five years of compounding) and funding the remaining `$173.6m`
-   of development and registration over six years alongside an upfront fee
+   the start of early development (`t = 5.18`), skipping Phases 0–1 Research
+   (`$133.4m` and 5.2 years of compounding) and funding the remaining `$173.6m`
+   of development and registration over 6.2 years alongside an upfront fee
    (`$0m`, `$25m`, `$50m`) and a running sales royalty (`0%`–`10%`). At an
    illustrative `$25m` upfront and `6%` royalty, the 15% IRR hurdle falls from
-   **$596m** (full in-house) to **$353m** (`-41%`), and the 9.0% WACC hurdle
-   falls from **$311m** to **$213m**.
+   **$615m** (full in-house) to **$359m** (`-42%`), and the 9.0% WACC hurdle
+   falls from **$316m** to **$215m** (`$206m` at 8.5% WACC; applying a `1.5×`
+   late-stage attrition scalar to the `$25m` upfront gives `$385m` at 15% IRR
+   and `$228m` at 9.0% WACC).
 
 ## The alternative construction
 
@@ -159,21 +167,21 @@ re-parameterisation of the same one. Same $307m cost base; different structure:
 | Tax | 21% | 25% |
 | Separate post-launch cost lines | yes | no |
 
-It produces a hurdle of **$696m** against **$596m** — a $101m spread from
+It produces a hurdle of **$696m** against **$615m** — an $82m spread from
 assumption choices alone. That spread is the point. A single model construction
 is not a measurement of an industry.
 
 The alternative also differs from the published model in one respect that an
 earlier version did not disclose: it spends the $307m evenly over **ten**
 pre-launch years and launches at t=10, against the published model's uneven
-eleven-year schedule launching at t=11. Spending the same money earlier raises
+11.4-year schedule launching at t=11.4. Spending the same money earlier raises
 its present value. The script now states this and prices it separately, as an asserted
 sequential waterfall in which one assumption group is applied at a time: an even
-ten-year pre-launch calendar moves the hurdle by −$23m, dropping the post-launch
+ten-year pre-launch calendar moves the hurdle by −$42m, dropping the post-launch
 cost lines by −$45m, post-peak erosion by +$39m, the shorter commercial life by
 +$18m, the lower operating contribution by +$84m and the higher tax rate by
 +$28m, and removing the loss carry-forward by nothing. The deltas sum exactly to
-the published spread of +$100.6m, from $595.8m to $696.4m, and the script
+the published spread of +$81.8m, from $614.6m to $696.4m, and the script
 asserts both endpoints.
 
 Because several assumptions change at once, the spread cannot by itself show
@@ -207,9 +215,9 @@ sheets, not assumed:
 
 | Case | Trade working capital | 15% IRR hurdle | With group offset and R&D expensed |
 |---|---:|---:|---:|
-| Corteva, Inc. FY2025 Form 10-K | 35.3% | $697m | $582m |
-| FMC Corporation FY2025 Form 10-K | 72.4% | $848m | $708m |
-| Base case, no working capital | — | $596m | — |
+| Corteva, Inc. FY2025 Form 10-K | 35.3% | $719m | $599m |
+| FMC Corporation FY2025 Form 10-K | 72.4% | $875m | $730m |
+| Base case, no working capital | — | $615m | — |
 
 Corteva is computed as accounts receivable $4,881m plus inventories $5,667m
 less accounts payable $4,398m over revenue $17,401m. FMC's ratio is inflated
@@ -228,11 +236,11 @@ that proves it; the model runs that identity as a self-check.
 
 | Input | Value |
 |---|---|
-| Development timeline | 11 years, five phases |
+| Development timeline | 11.4 years, five phases |
 | Revenue shape | 5-year ramp to full penetration, 4 years at peak, then −15% of peak per year |
 | Operating margin | 40% at peak (58% gross margin less 18% SG&A) |
 | Commercial life | 15 years base (18 bull, 10 bear) |
-| Cost of capital | 13.5% base, 15% corporate hurdle, 8.5% low case (author-selected) |
+| Cost of capital | 8.5%–9.0% WACC band, 13.5% legacy scenario rate, 15% corporate hurdle |
 
 ## Two checks worth running
 
@@ -305,20 +313,20 @@ than in its favour:
   published previously.
 - The Blockbuster scenario produced **zero revenue in its last three commercial
   years**, so its IRR and NPV were wrong. The plateau is now 7 years against an
-  18-year life and revenue is positive in every commercial year. NPV moves from
-  +$449.4m to **+$547.7m** and IRR from **24.4% to 25.1%**. The headline hurdle
-  is unchanged.
+  18-year life and revenue is positive in every commercial year.
 - The approval-wait counterfactual spent **$23.4m of programme cash after
   launch**, which cannot happen: a product cannot be marketed before it is
   approved. The registration dossier is now prepared concurrently with the final
-  1.5 years of field trials and toxicology, with phase budgets unchanged. All
-  six structures report **$0.00m** of post-launch spend, and the approval-wait
-  hurdle moves from $488m to **$493m**. Every other structure is unchanged.
+  ~1.55 years of field trials and toxicology, with phase budgets unchanged. All
+  six structures report **$0.00m** of post-launch spend.
 - The alternative construction described its rungs with labels that did not
   match what the code did, and the decomposition did not sum. It is now an
   asserted sequential waterfall with one assumption group per rung, each step
-  applied to the previous one, and the deltas sum exactly to the published
-  spread of **+$100.6m**, from $595.8m to $696.4m.
+  applied to the previous one, and the deltas sum exactly to the spread.
+- The pre-launch development clock was extended from the initial 11.0-year
+  template to the 2020–23 survey's exact **11.4-year** average (phases scaled
+  proportionally), moving the 15% IRR hurdle from $596m to **$615m** and the
+  8.5%–9.0% WACC hurdles to **$299m–$316m**.
 
 ## What this model does not do
 
@@ -339,10 +347,12 @@ support.
 The working-capital correction is run across a range rather than a point,
 because the two US filers whose balance sheets could be reproduced directly
 give about 35% of revenue at Corteva and about 72% at FMC. At the 15% hurdle
-that is $697m and $848m respectively, against $596m without it. A multinational
+that is $719m and $875m respectively, against $615m without it ($327m and
+$363m at 8.5% WACC, $348m and $389m at 9.0% WACC). A multinational
 originator that expenses development spend as incurred and offsets it against
-group profits takes the Corteva case back to $582m. At zero tax the capitalised
-and expensed treatments are identical, which is the check that proves it.
+group profits takes the Corteva case back to $599m ($284m at 8.5% WACC, $301m
+at 9.0% WACC). At zero tax the capitalised and expensed treatments are
+identical, which is the check that proves it.
 
 ## Files
 
